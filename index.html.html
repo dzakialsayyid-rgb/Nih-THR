@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Pukul Ketupat - THR Idul Fitri</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animasi bintang dan confetti */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+            text-align: center;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .ketupat {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            clip-path: polygon(50% 0%, 0% 25%, 0% 75%, 50% 100%, 100% 75%, 100% 25%);
+            cursor: pointer;
+            transition: all 0.1s;
+            position: relative;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .ketupat:hover {
+            transform: scale(1.05);
+        }
+
+        .ketupat:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .ketupat.clicked {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .stats {
+            display: flex;
+            gap: 50px;
+            margin: 30px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .time-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .time-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            width: 100%;
+            transition: width 0.1s linear;
+            border-radius: 10px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Modal Barcode */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: modalPop 0.5s ease-out;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .barcode-title {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .barcode-link {
+            display: inline-block;
+            padding: 20px 40px;
+            background: #fff;
+            color: #333;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .barcode-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            color: #333;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            pointer-events: none;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .stats { gap: 30px; font-size: 1.3rem; }
+            .ketupat { width: 150px; height: 150px; }
+            .time-bar { width: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <h1 class="title">🎉 SELAMAT HARI RAYA IDUL FITRI 🎉</h1>
+        <h2 style="color: #fff; font-size: 1.5rem; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+            Pukul Ketupat 10x dalam 3 Detik! 🥟
+        </h2>
+        
+        <div class="stats">
+            <div>Pukulan: <span id="hitCount">0</span>/10</div>
+            <div>Sisa Waktu: <span id="timeLeft">3</span>s</div>
+        </div>
+        
+        <div class="time-bar">
+            <div class="time-progress" id="timeProgress"></div>
+        </div>
+        
+        <div class="ketupat" id="ketupat"></div>
+        
+        <button class="btn" id="startBtn" onclick="startGame()">🚀 MULAI GAME</button>
+        <button class="btn" id="resetBtn" onclick="resetGame()" style="display: none;">🔄 MAIN LAGI</button>
+    </div>
+
+    <!-- Modal Barcode -->
+    <div class="modal" id="barcodeModal">
+        <div class="modal-content">
+            <h2 class="barcode-title">🎊 SELAMAT! THR MU SIAP! 🎊</h2>
+            <p style="color: #fff; font-size: 1.1rem; margin-bottom: 20px;">
+                Klik link di bawah untuk klaim THR Idul Fitri!
+            </p>
+            <a href="https://link.dana.id/danakaget?c=sxabrs2lj&r=gisfR9&orderId=20260327101214354915010300166319470840034" 
+               target="_blank" class="barcode-link">
+                💰 KLAIM THR DANA SEKARANG
+            </a>
+            <p style="color: #fff; font-size: 0.9rem; margin-top: 20px;">
+                *Mohon jangan bagikan link ini
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let hitCount = 0;
+        let timeLeft = 3;
+        let gameActive = false;
+        let timer;
+        let gameTimer;
+
+        const ketupat = document.getElementById('ketupat');
+        const hitCountEl = document.getElementById('hitCount');
+        const timeLeftEl = document.getElementById('timeLeft');
+        const timeProgress = document.getElementById('timeProgress');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const barcodeModal = document.getElementById('barcodeModal');
+        const starsContainer = document.getElementById('stars');
+
+        // Buat efek bintang
+        function createStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Mulai game
+        function startGame() {
+            hitCount = 0;
+            timeLeft = 3;
+            gameActive = true;
+            
+            updateDisplay();
+            startBtn.style.display = 'none';
+            resetBtn.style.display = 'none';
+            
+            // Timer countdown
+            gameTimer = setInterval(() => {
+                timeLeft -= 0.1;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 100);
+        }
+
+        // Update display
+        function updateDisplay() {
+            hitCountEl.textContent = hitCount;
+            timeLeftEl.textContent = Math.ceil(timeLeft);
+            timeProgress.style.width = (timeLeft / 3 * 100) + '%';
+        }
+
+        // Event klik ketupat
+        ketupat.addEventListener('click', () => {
+            if (!gameActive) return;
+            
+            hitCount++;
+            ketupat.classList.add('clicked');
+            setTimeout(() => ketupat.classList.remove('clicked'), 100);
+            
+            updateDisplay();
+            
+            // Cek kemenangan
+            if (hitCount >= 10 && timeLeft > 0) {
+                clearInterval(gameTimer);
+                showBarcode();
+            }
+        });
+
+        // Akhiri game
+        function endGame() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            
+            if (hitCount < 10) {
+                alert(`💥 Game Over! Kamu berhasil ${hitCount}/10 pukulan. Coba lagi ya! 🥟`);
+                resetBtn.style.display = 'inline-block';
+            }
+        }
+
+        // Tampilkan barcode
+        function showBarcode() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            barcodeModal.style.display = 'flex';
+            
+            // Efek confetti
+            createConfetti();
+        }
+
+        // Reset game
+        function resetGame() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            hitCount = 0;
+            timeLeft = 3;
+            updateDisplay();
+            barcodeModal.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+            resetBtn.style.display = 'none';
+            timeProgress.style.width = '100%';
+        }
+
+        // Buat confetti
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 20);
+            }
+        }
+
+        // Inisialisasi
+        createStars();
+    </script>
+</body>
+</html>
